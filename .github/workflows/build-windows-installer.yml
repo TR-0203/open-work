@@ -1,0 +1,74 @@
+name: Build Windows installer
+
+# Builds a Windows x64 NSIS installer (unsigned) on a GitHub-hosted Windows
+# runner and uploads it as a downloadable artifact. Manual runs are allowed
+# from the Actions tab; pushing a change to this file on develop also runs it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+    paths:
+      - .github/workflows/build-windows-installer.yml
+
+concurrency:
+  group: build-windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-x64:
+    name: Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.4.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.24.0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Bun >= 1.3.10 is required by the server build and package-time helpers.
+          bun-version: 1.3.10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stamp build version
+        shell: bash
+        run: node scripts/release/stamp-version.mjs --version 0.1.0-zh.1
+
+      - name: Build Electron app
+        env:
+          TARGET: x86_64-pc-windows-msvc
+          VITE_OPENWORK_OFFICIAL_RELEASE: "0"
+        run: pnpm --filter @openwork/desktop build:electron
+
+      - name: Package Windows installer (unsigned, no publish)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm --dir apps/desktop exec electron-builder --config electron-builder.yml --win --x64 --publish never
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: openwork-windows-x64
+          path: |
+            apps/desktop/dist-electron/*.exe
+            apps/desktop/dist-electron/*.blockmap
+            apps/desktop/dist-electron/latest*.yml
+          if-no-files-found: error
+          retention-days: 14
