@@ -47,7 +47,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-email": "6.9.1",
-    "resend": "^6.12.2"
+    "resend": "^6.51.2"
   },
   "devDependencies": {
     "@react-email/ui": "6.9.1",
