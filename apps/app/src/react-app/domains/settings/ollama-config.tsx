@@ -324,7 +324,7 @@ export function OllamaConfig(props: OllamaConfigProps) {
 
   if (status === "unreachable") {
     return (
-      <Card variant="outline" size="sm">
+      <Card variant="outline" size="sm" className="w-full max-w-3xl">
         <CardHeader>
           <CardTitle>配置</CardTitle>
           <CardDescription>连接本地 Ollama 实例并选择模型。</CardDescription>
@@ -368,7 +368,7 @@ export function OllamaConfig(props: OllamaConfigProps) {
   }
 
   return (
-    <Card variant="outline" size="sm">
+    <Card variant="outline" size="sm" className="w-full max-w-3xl">
       <CardHeader>
         <CardTitle>配置</CardTitle>
         <CardDescription>连接本地 Ollama 实例并选择模型。</CardDescription>
@@ -477,8 +477,8 @@ export function OllamaConfig(props: OllamaConfigProps) {
           </Alert>
         ) : null}
       </CardContent>
-      <CardFooter className="border-t border-border">
-        <FieldGroup className="gap-3">
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border">
+        <FieldGroup className="w-auto flex-1 gap-3">
           <Field orientation="horizontal">
             <Checkbox
               id="ollama-set-default"
@@ -488,10 +488,11 @@ export function OllamaConfig(props: OllamaConfigProps) {
               nativeButton
               render={<button type="button" />}
             />
-            <FieldLabel htmlFor="ollama-set-default">设为工作区默认模型</FieldLabel>
+            <FieldLabel htmlFor="ollama-set-default" className="whitespace-nowrap">设为工作区默认模型</FieldLabel>
           </Field>
         </FieldGroup>
         <Button
+          className="shrink-0"
           onClick={handleInstall}
           disabled={props.busy || isPulling || checkingCapabilities || !activeModelId || status !== "running"}
         >

@@ -16,11 +16,12 @@ import { t } from "../../../../i18n";
 import { cn } from "@/lib/utils";
 import { libraryConnectorIconUrls, type LibraryConnectorCue } from "../library-connector-cues";
 import type { LibraryAddKind } from "../library";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 
 const PICKER_KIND_ORDER: LibraryAddKind[] = [
-  "connection",
-  "mcp",
   "skill",
+  "mcp",
+  "connection",
   "plugin",
 ];
 
@@ -41,7 +42,9 @@ function kindMeta(kind: LibraryAddKind): KindMeta {
     case "plugin":
       return { title: t("extensions.kind_plugin"), description: t("extensions.kind_plugin_hint"), icon: LayoutGrid };
     case "mcp":
-      return { title: t("extensions.kind_mcp"), description: t("extensions.empty_mcp_hint"), icon: Server };
+      return HIDE_OPENWORK_CLOUD
+        ? { title: "MCP 服务器", description: "连接本地命令或远程 URL 的 MCP 服务器，让 Agent 调用各类工具和服务。", icon: Server }
+        : { title: t("extensions.kind_mcp"), description: t("extensions.empty_mcp_hint"), icon: Server };
     case "workspace-mcp":
       return { title: t("extensions.kind_workspace_mcp"), description: t("extensions.kind_workspace_mcp_hint"), icon: Server };
     case "connection":

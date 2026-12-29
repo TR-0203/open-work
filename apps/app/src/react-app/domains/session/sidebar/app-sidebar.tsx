@@ -28,6 +28,7 @@ import {
   Pin,
   PinOff,
   Plus,
+  Settings,
   Tag,
   Trash2,
   RotateCcw,
@@ -820,6 +821,7 @@ function AppSidebarContent(props: AppSidebarProps) {
 
   const brandLogoUrl = useBrandLogoUrl();
   const brandAppName = useBrandAppName();
+  const navigate = useNavigate();
   const pinnedSessions = React.useMemo(
     () => buildGlobalPinnedSessions(visibleWorkspaceGroups, pinnedIds),
     [pinnedIds, visibleWorkspaceGroups],
@@ -881,15 +883,15 @@ function AppSidebarContent(props: AppSidebarProps) {
                 onSelect={props.onOpenDashboard}
               />
             ) : null}
-            {!HIDE_OPENWORK_CLOUD && props.onOpenAutomations ? (
+            {props.onOpenAutomations ? (
               <SidebarDestination
                 active={props.automationsActive === true}
                 icon={Clock3}
-                label="自动化"
+                label="定时任务"
                 description={props.automationNotice}
                 labelContent={(
                   <span className="flex min-w-0 flex-1 items-center gap-2">
-                    <span className="truncate">自动化</span>
+                    <span className="truncate">定时任务</span>
                     {props.automationNotice ? (
                       <span
                         aria-hidden="true"
@@ -901,7 +903,7 @@ function AppSidebarContent(props: AppSidebarProps) {
                       <AlertTriangle
                         data-automations-attention-indicator
                         className="ml-auto size-3.5 shrink-0 text-warning"
-                        aria-label="有自动化任务需要关注"
+                        aria-label="有定时任务需要关注"
                       />
                     ) : null}
                   </span>
@@ -914,6 +916,12 @@ function AppSidebarContent(props: AppSidebarProps) {
               icon={LayoutGrid}
               label={t("settings.tab_extensions")}
               onSelect={props.onOpenExtensions}
+            />
+            <SidebarDestination
+              active={false}
+              icon={Settings}
+              label={t("status.settings")}
+              onSelect={() => navigate("/settings")}
             />
             {props.mobileChatActions}
           </SidebarMenu>
@@ -1720,6 +1728,7 @@ type WorkspaceHeaderProps = {
   statusLabel: string;
   isError: boolean;
   isLoading: boolean;
+  isExpanded: boolean;
   onTitlePointerDown: React.PointerEventHandler<HTMLButtonElement>;
 };
 
@@ -1728,6 +1737,7 @@ function WorkspaceHeader({
   statusLabel,
   isError,
   isLoading,
+  isExpanded,
   onTitlePointerDown,
 }: WorkspaceHeaderProps) {
   const ctx = useSidebarContext();
@@ -1744,7 +1754,7 @@ function WorkspaceHeader({
     <SidebarMenuButton
       render={<div />}
       className={cn(
-        "gap-2 group-hover/workspace-header:bg-sidebar-accent group-hover/workspace-header:text-sidebar-accent-foreground mac:group-hover/workspace-header:bg-black/5 dark:mac:group-hover/workspace-header:bg-white/10",
+        "gap-2 font-semibold text-sidebar-foreground/55 group-hover/workspace-header:bg-sidebar-accent group-hover/workspace-header:text-sidebar-foreground/85 mac:group-hover/workspace-header:bg-black/5 dark:mac:group-hover/workspace-header:bg-white/10",
         statusLabel && "h-10",
       )}
     >
@@ -1752,7 +1762,7 @@ function WorkspaceHeader({
         {isLoading ? (
           <SessionDotMatrixLoader label={t("workspace.loading_tasks")} />
         ) : (
-          <WorkspaceAvatarPicker workspaceId={workspace.id} label={label} />
+          <WorkspaceAvatarPicker workspaceId={workspace.id} label={label} expanded={isExpanded} />
         )}
       </SidebarGlyphSlot>
       <button
@@ -1875,6 +1885,7 @@ function WorkspaceSidebarGroup({
                 statusLabel={statusLabel}
                 isError={group.status === "error"}
                 isLoading={isConnecting}
+                isExpanded={isExpanded}
                 onTitlePointerDown={onWorkspaceTitlePointerDown}
               />
               <div

@@ -13,7 +13,7 @@ import { isNeedsAttentionSessionStatus } from "./utils";
 
 export const OUTCOME_DOT_UNREAD = "#2FBE54";
 export const OUTCOME_DOT_NEEDS_ACTION = "#E8933A";
-export const SESSION_ROW_BUTTON_CLASS = "relative h-8 rounded-md transition-[background-color] duration-75 pe-2.5 group-hover/menu-sub-item:bg-black/[0.05] dark:group-hover/menu-sub-item:bg-white/[0.09] data-active:bg-black/[0.07] dark:data-active:bg-white/[0.12] text-[13px] text-sidebar-foreground/80 data-active:text-sidebar-foreground";
+export const SESSION_ROW_BUTTON_CLASS = "relative h-8 rounded-md transition-[background-color,color] duration-75 pe-2.5 group-hover/menu-sub-item:bg-black/[0.05] dark:group-hover/menu-sub-item:bg-white/[0.09] data-active:bg-black/[0.07] dark:data-active:bg-white/[0.12] text-[13px] text-sidebar-foreground/90 hover:text-sidebar-foreground data-active:text-sidebar-foreground data-active:font-medium";
 
 export function isSessionActivityStatus(status: string | undefined): status is SessionActivityStatus {
   return status === "idle" || status === "thinking" || status === "responding" || status === "error" || status === "compacting" || status === "waiting";

@@ -49,7 +49,7 @@ jobs:
 
       - name: Stamp build version
         shell: bash
-        run: node scripts/release/stamp-version.mjs --version 0.18.85-zh.1
+        run: node scripts/release/stamp-version.mjs --version 0.18.85-zh.2
 
       # Keep this personal build from updating itself back to an upstream
       # release (the default feed is different-ai/openwork, whose version

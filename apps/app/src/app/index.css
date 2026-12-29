@@ -90,6 +90,17 @@ html.openwork-electron:is(.openwork-platform-windows, .openwork-platform-linux) 
   padding-left: max(--spacing(3), env(titlebar-area-x, 0px));
 }
 
+/* Windows hidden-titlebar windows lose the native 1px top DWM border when not maximized/fullscreen. */
+html.openwork-electron.openwork-platform-windows:not([data-window-fullscreen="true"]):not([data-window-maximized="true"])::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background-color: var(--sidebar-border);
+  pointer-events: none;
+  z-index: 9999;
+}
+
 @keyframes accordion-down {
   from {
     height: 0;
@@ -532,6 +543,7 @@ select:disabled {
   animation-duration: 720ms;
   animation-iteration-count: infinite;
   animation-timing-function: step-end;
+  will-change: opacity;
 }
 
 .ow-dot-matrix-on {
@@ -627,37 +639,28 @@ select:disabled {
 }
 
 .ow-dot-matrix-frame-a {
-  animation-name: ow-dot-matrix-a;
+  animation: ow-dot-matrix-a 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-b {
-  animation-name: ow-dot-matrix-b;
+  animation: ow-dot-matrix-b 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-c {
-  animation-name: ow-dot-matrix-c;
+  animation: ow-dot-matrix-c 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-d {
-  animation-name: ow-dot-matrix-d;
+  animation: ow-dot-matrix-d 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-e {
-  animation-name: ow-dot-matrix-e;
+  animation: ow-dot-matrix-e 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-f {
-  animation-name: ow-dot-matrix-f;
+  animation: ow-dot-matrix-f 720ms step-end infinite;
 }
 .ow-dot-matrix-frame-g {
-  animation-name: ow-dot-matrix-g;
+  animation: ow-dot-matrix-g 720ms step-end infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ow-dot-ticker {
-    animation: none;
-    background-color: rgb(var(--dls-accent-rgb) / 0.6);
-  }
-
-  .ow-dot-matrix-dot {
-    animation: none;
-  }
-}
+/* Keep running-task status indicators animated even when Windows disables system animations (prefers-reduced-motion: reduce). */
 
 .dark,
 [data-theme="dark"] {
@@ -783,7 +786,7 @@ select:disabled {
   animation: ow-app-loading-grid 4.8s cubic-bezier(.34,1.25,.64,1) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ow-app-progress-dot, .ow-app-loading-grid { animation: none; }
+  .ow-app-loading-grid { animation: none; }
 }
 
 /* Find on a settings page: every match, and the one being visited. The

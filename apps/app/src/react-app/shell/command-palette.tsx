@@ -389,11 +389,11 @@ function CommandPaletteDialog(props: CommandPaletteProps) {
           },
         }]
       : []),
-    ...(!HIDE_OPENWORK_CLOUD && props.onOpenAutomations
+    ...(props.onOpenAutomations
       ? [{
           id: "automations.open",
-          title: "自动化",
-          keywords: ["schedule", "scheduled", "recurring", "cron", "daily", "weekly"],
+          title: "定时任务",
+          keywords: ["schedule", "scheduled", "recurring", "cron", "daily", "weekly", "自动化", "定时任务"],
           group: ACTIONS_GROUP,
           action: () => {
             props.onClose();

@@ -12,6 +12,7 @@ const BROWSER_BOUNDS_INVALIDATED_EVENT = "openwork:browser:bounds-invalidated";
 
 let lastBrowserGeometry = null;
 let windowFullscreen = ipcRenderer.sendSync("openwork:window-fullscreen-sync") === true;
+let windowMaximized = ipcRenderer.sendSync("openwork:window-maximized-sync") === true;
 let windowInView = ipcRenderer.sendSync("openwork:window-in-view-sync") !== false;
 const windowInViewListeners = new Set();
 
@@ -46,6 +47,7 @@ function applyShellDocumentMarkers() {
 
     root.dataset.openworkShell = "electron";
     root.dataset.windowFullscreen = String(windowFullscreen);
+    root.dataset.windowMaximized = String(windowMaximized);
     root.classList.add("openwork-electron");
     if (process.platform === "darwin") {
       root.classList.add("openwork-platform-mac");
@@ -517,6 +519,11 @@ ipcRenderer.on("openwork:window-in-view", (_event, inView) => {
 
 ipcRenderer.on("openwork:window-fullscreen", (_event, fullscreen) => {
   windowFullscreen = fullscreen === true;
+  applyShellDocumentMarkers();
+});
+
+ipcRenderer.on("openwork:window-maximized", (_event, maximized) => {
+  windowMaximized = maximized === true;
   applyShellDocumentMarkers();
 });
 

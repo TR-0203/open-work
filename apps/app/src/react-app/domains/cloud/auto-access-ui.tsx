@@ -19,6 +19,7 @@ import { toast } from "@/components/ui/sonner";
 import { beginRejectedTurnRecovery, claimRejectedTurnRecovery, type RejectedTurnOwner } from "../session/sync/draft-store";
 import { suspendRejectedQueueForSignIn } from "../session/sync/rejected-turn";
 import { useUpdateCheckRequestStore } from "../settings/state/update-check-request";
+import { HIDE_OPENWORK_CLOUD } from "../settings/aihub-config";
 import { useCloudSignIn, type CloudSignInRequest } from "./sign-in-return";
 
 export function AutoRejectedTurnRecoveryBridge() {
@@ -104,7 +105,7 @@ export function AutoPickerRecovery({ state, code, resetsAt, onRetry, onReload, h
   };
   const reloadWorkspace = onReload ?? (workspace?.openworkServerClient && workspace.workspaceId ? () => workspace.openworkServerClient!.reloadEngine(workspace.workspaceId) : undefined);
   const reload = reloadWorkspace ? async () => { await reloadWorkspace(); await retry(); } : undefined;
-  if (state === "ready" || freeAutoSwitchedOff(observed)) return null;
+  if (HIDE_OPENWORK_CLOUD || state === "ready" || freeAutoSwitchedOff(observed)) return null;
   if ((code ?? observed?.code) === "email_verification_required" && auth.user?.email) {
     return <PickerNotice action={<FreeEmailVerification key={auth.user.id} email={auth.user.email} />}>{copy.detail}</PickerNotice>;
   }
@@ -117,6 +118,7 @@ export function AutoPickerRecovery({ state, code, resetsAt, onRetry, onReload, h
 }
 
 export function AutoAccessFooter(props: { available: boolean; syncing?: boolean }) {
+  if (HIDE_OPENWORK_CLOUD) return null;
   return props.available || props.syncing ? <AutoAccessFooterContent {...props} /> : null;
 }
 
@@ -185,21 +187,23 @@ function FreeAutoLimitCard({ wall, sessionId, workspaceId, recovery, onRetry }: 
 
 export function AutoAccessNotice(props: AutoAccessNoticeProps) {
   const onRetry = canRetryAutoAccessWall(props.wall) ? props.onRetry : undefined;
-  if (props.wall.state === "limit") return <FreeAutoLimitCard {...props} onRetry={onRetry} />;
+  if (!HIDE_OPENWORK_CLOUD && props.wall.state === "limit") return <FreeAutoLimitCard {...props} onRetry={onRetry} />;
   return <AutoAccessWallNotice {...props} onRetry={onRetry} />;
 }
 
 function AutoAccessWallNotice({ wall, sessionId, workspaceId, recovery, onRetry }: AutoAccessNoticeProps) {
   const auth = useDenAuth();
   const signIn = useCloudSignIn();
-  const copy = autoWallCopy(wall, auth.isSignedIn);
-  const offerSignIn = auth.status === "signed_out" && ["limit", "update", "not_offered"].includes(wall.state)
+  const copy = autoWallCopy(wall, HIDE_OPENWORK_CLOUD ? true : auth.isSignedIn);
+  const title = HIDE_OPENWORK_CLOUD ? "当前模型不可用或额度已达上限" : copy.title;
+  const description = HIDE_OPENWORK_CLOUD ? "请切换到已配置的 AIHub 或其他模型继续对话。" : copy.detail;
+  const offerSignIn = !HIDE_OPENWORK_CLOUD && auth.status === "signed_out" && ["limit", "update", "not_offered"].includes(wall.state)
     && wall.code !== "free_not_enrolled" && wall.code !== "managed_models_disabled_for_dpa";
   return <div data-testid="auto-access-wall" data-state={wall.state}>
-    <TaskRecovery compact state="paused" title={copy.title} description={copy.detail} technicalDetails={copy.technicalDetails}
+    <TaskRecovery compact state="paused" title={title} description={description} technicalDetails={copy.technicalDetails}
       onRetry={onRetry} retryTestId="session-error-resume"
       beforeRetry={<>
-        {wall.code === "email_verification_required" && auth.user?.email && <FreeEmailVerification key={auth.user.id} email={auth.user.email} />}
+        {!HIDE_OPENWORK_CLOUD && wall.code === "email_verification_required" && auth.user?.email && <FreeEmailVerification key={auth.user.id} email={auth.user.email} />}
         {offerSignIn ? <Button size="xs" variant="outline" onClick={() => openAutoSignIn(recovery, signIn, { workspaceId, sessionId })}>登录</Button> : null}
         <Button size="xs" variant="ghost" onClick={() => openAlternativeModelPicker(sessionId)}>选择模型</Button>
       </>} />

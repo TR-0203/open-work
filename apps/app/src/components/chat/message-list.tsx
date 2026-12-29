@@ -739,7 +739,7 @@ const AssistantMessage = React.memo(
 
     return (
       <Message
-        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10"
+        className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1"
         data-message-id={message.id}
         data-message-role={message.role}
       >
@@ -1116,7 +1116,7 @@ const UserMessage = React.memo(
 
     return (
       <Message
-        className="mx-auto flex w-full max-w-3xl flex-col items-end gap-2 px-2 md:px-10"
+        className="mx-auto flex w-full max-w-[800px] flex-col items-end gap-2 px-1"
         data-message-id={message.id}
         data-message-role={message.role}
       >
@@ -1271,7 +1271,7 @@ const LoadingMessage = React.memo(({ elapsedSeconds, starting, model = null }: {
   model?: WorkingModel | null
 }) => {
   return (
-    <Message className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10">
+    <Message className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1">
       <div role={starting ? "status" : undefined} data-loading-message={starting ? "starting" : "working"} className="group/working py-1 text-sm text-muted-foreground">
         <span className="ow-text-shimmer tabular-nums">
           {starting ? "Starting…" : `Working ${formatElapsedSeconds(elapsedSeconds)}`}
@@ -1313,7 +1313,7 @@ const ReconnectingMessage = React.memo(({ lastConfirmedAt }: { lastConfirmedAt: 
   }, [])
   const lastConfirmedLabel = reconnectingLastConfirmedLabel(lastConfirmedAt, now)
   return (
-    <Message className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10">
+    <Message className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1">
       <div
         data-loading-message="reconnecting"
         className="flex min-w-0 items-center gap-2 py-1 text-sm text-muted-foreground"
@@ -1342,10 +1342,10 @@ function ErrorMessage({ error, presentation, messageId }: {
   const prompt = display.recoveryPrompt
   const onRetry = canRetry && !readOnly && onResumeInterrupted && prompt ? () => onResumeInterrupted(prompt) : undefined
   if (display.autoAccessWall) {
-    return <div className="mx-auto w-full max-w-3xl px-2 md:px-10"><AutoAccessNotice wall={display.autoAccessWall} sessionId={sessionId} workspaceId={workspaceId} onRetry={onRetry} /></div>
+    return <div className="mx-auto w-full max-w-[800px] px-1"><AutoAccessNotice wall={display.autoAccessWall} sessionId={sessionId} workspaceId={workspaceId} onRetry={onRetry} /></div>
   }
   if (display.openworkModelsLimit) {
-    return <div className="mx-auto w-full max-w-3xl px-2 py-2 md:px-10"><OpenWorkModelsLimitCard limit={display.openworkModelsLimit} sessionId={sessionId} onRetry={onRetry} /></div>
+    return <div className="mx-auto w-full max-w-[800px] px-1 py-2"><OpenWorkModelsLimitCard limit={display.openworkModelsLimit} sessionId={sessionId} onRetry={onRetry} /></div>
   }
   const interrupted = isSessionInterruption(display.kind)
   const action = readOnly ? null : sessionErrorAction(display)
@@ -1513,7 +1513,7 @@ function RoutineHistory({ steps, notices }: { steps: AnyToolPart[]; notices: UIM
       if (parts.length < 3) return <React.Fragment key={key}>{rows}</React.Fragment>
       return <HistoryFold key={family} family={family} label={`${parts.length} ${family}`}>{rows}</HistoryFold>
   })
-  return <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-2 md:px-10">
+  return <div className="mx-auto flex w-full max-w-[800px] flex-col gap-2 px-1">
     {[...rows([...groups]), notices.length > 0 && <ActivityNotices key="notices" notices={notices} />, ...rows(running)]}
   </div>
 }
@@ -1606,7 +1606,7 @@ function StepRun({ label: recap, current, thought, progress, count, duration, ch
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className={cn("flex w-full flex-col gap-2", compact && live && "-mt-1")}>
-      <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-2 md:px-10">
+      <div className="mx-auto flex w-full max-w-[800px] items-center gap-2 px-1">
         <CollapsibleTrigger
           className={cn("group flex min-h-6 min-w-0 cursor-pointer select-none items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground", compact && "w-fit max-w-full gap-1.5 text-sm focus-visible:outline-offset-2 motion-reduce:transition-none")}
           data-compact-live={clock ? "" : undefined}
@@ -1627,7 +1627,7 @@ function StepRun({ label: recap, current, thought, progress, count, duration, ch
       </div>
       <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&[hidden]:not([hidden='until-found'])]:hidden">
         <div className={compact ? "relative mx-auto max-w-3xl space-y-2 ps-4 text-sm text-muted-foreground before:absolute before:inset-y-0 before:start-2 before:w-px before:bg-foreground/10 md:before:start-10 [&_[data-tool-icon]]:hidden [&_[data-text-rail-mark]]:hidden [&_[data-text-step]>span]:text-inherit [&_[data-text-group-summary]_span]:text-inherit" : "contents"}>
-          {compact && open && count && <div data-activity-stats="" className="mx-auto flex w-full max-w-3xl items-center px-2 text-xs tabular-nums md:px-10">
+          {compact && open && count && <div data-activity-stats="" className="mx-auto flex w-full max-w-[800px] items-center px-1 text-xs tabular-nums">
             {count}{!live && duration ? ` · ${duration}` : null}
           </div>}
           {children}
@@ -1851,7 +1851,7 @@ function MessageGroup({
   const appFrame = (part: DynamicToolUIPart) => (
     <Message
       key={`mcp-app-${part.toolCallId}`}
-      className="mx-auto flex w-full max-w-3xl flex-col px-2 empty:hidden md:px-10"
+      className="mx-auto flex w-full max-w-[800px] flex-col px-1 empty:hidden"
     >
       {builtMcpAppId(part) && !newestAppCalls.has(part.toolCallId)
         ? <p className="mt-2 text-xs text-muted-foreground">This artifact has a newer version below.</p>
@@ -1910,7 +1910,7 @@ function MessageGroup({
     ? proseReasoning.map((reasoning) => (
       <Message
         key={`folded-reasoning-${reasoning.key}`}
-        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10"
+        className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1"
       >
         <ReasoningBlock disclosureKey={reasoning.key} text={reasoning.text} isStreaming={reasoning.isStreaming} durationMs={reasoning.durationMs} />
       </Message>
@@ -1945,7 +1945,7 @@ function MessageGroup({
       }
       nodes.push(
         <div key={`aggregate-${run.key}`}>
-          <Message className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10">
+          <Message className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1">
             <ToolAggregateGroup messageId={run.key} parts={run.parts} className="w-full" />
           </Message>
         </div>
@@ -1972,7 +1972,7 @@ function MessageGroup({
   }
 
   const trailingActivity = Boolean(liveBundle || inlineResults.size || creationRuns.length)
-  const replyDuration = !isLiveGroup && resolvedReplyModel && !collapseSteps && replySummaryLabel ? <div data-testid="completed-work-rail" data-completed-work-rail="open" className="mx-auto flex w-full max-w-3xl select-none px-2 md:px-10">
+  const replyDuration = !isLiveGroup && resolvedReplyModel && !collapseSteps && replySummaryLabel ? <div data-testid="completed-work-rail" data-completed-work-rail="open" className="mx-auto flex w-full max-w-[800px] select-none px-1">
     <div className="flex min-h-6 items-center gap-2 text-xs text-muted-foreground">
       <span>{replyWorkedLabel ?? replySummaryLabel}</span>
     </div>
@@ -2028,7 +2028,7 @@ function MessageGroup({
         return <React.Fragment key={key}>
           {renderItems(bundle.visible, 0, true)}
           {!bundle.count && updates.length > 0 && updates.length < 3
-            ? <div className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10"><ActivityNotices notices={updates} /></div>
+            ? <div className="mx-auto flex w-full max-w-[800px] flex-col px-1"><ActivityNotices notices={updates} /></div>
             : steps && <StepRun compact opened={{ key, rows: openedRows }} label={bundle.label ?? steps} count={steps} images={bundle.steps.flatMap(readImagesOf)}>
               <RoutineHistory steps={bundle.steps} notices={updates} />
             </StepRun>}
@@ -2041,13 +2041,13 @@ function MessageGroup({
         </div>
       ) : null}
       {answeredQuestions.map((part) => (
-        <Message key={`answered-question-${part.toolCallId}`} data-answered-question="" className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+        <Message key={`answered-question-${part.toolCallId}`} data-answered-question="" className="mx-auto flex w-full max-w-[800px] flex-col px-1">
           <QuestionTool part={part} inlineFlow={inlineQuestionFlow} />
         </Message>
       ))}
-      {creationRuns.map(run => <Message key={`creation-${run.id}`} className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10"><AppBuilderStep run={run} startedAt={getMessageCreated(items[0]!.message)} completedAt={getMessageCompleted(lastItem.message)} activity={run === creationRuns.at(-1) ? panelActivity : null} active={creationLive && (run === creationRuns.at(-1) || Boolean(run.preparation && isToolPartInFlight(run.preparation)) || run.builds.some(isToolPartInFlight))} /></Message>)}
+      {creationRuns.map(run => <Message key={`creation-${run.id}`} className="mx-auto flex w-full max-w-[800px] flex-col px-1"><AppBuilderStep run={run} startedAt={getMessageCreated(items[0]!.message)} completedAt={getMessageCompleted(lastItem.message)} activity={run === creationRuns.at(-1) ? panelActivity : null} active={creationLive && (run === creationRuns.at(-1) || Boolean(run.preparation && isToolPartInFlight(run.preparation)) || run.builds.some(isToolPartInFlight))} /></Message>)}
       {pinnedRemoteThreads.map(({ start, part }) => (
-        <Message key={`remote-thread-${start.key}`} className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+        <Message key={`remote-thread-${start.key}`} className="mx-auto flex w-full max-w-[800px] flex-col px-1">
           <RemoteThreadRunLine start={start} part={part} />
         </Message>
       ))}
@@ -2067,32 +2067,32 @@ function MessageGroup({
         </StepRun>
       ) : null}
       {layout && !isLiveGroup && getMessageStopped(lastItem.message) ? (
-        <div data-turn-stopped="" className="mx-auto flex w-full max-w-3xl select-none px-2 md:px-10">
+        <div data-turn-stopped="" className="mx-auto flex w-full max-w-[800px] select-none px-1">
           <div className="flex min-h-6 items-center text-xs text-muted-foreground">Stopped before it finished</div>
         </div>
       ) : null}
       {pinnedProposals.map((part) => (
-        <Message key={`automation-proposal-${part.toolCallId}`} className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+        <Message key={`automation-proposal-${part.toolCallId}`} className="mx-auto flex w-full max-w-[800px] flex-col px-1">
           <ProposalCard part={part} />
         </Message>
       ))}
       {automationCards ? createdAutomations.map((part) => (
-        <Message key={`created-automation-${part.toolCallId}`} className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+        <Message key={`created-automation-${part.toolCallId}`} className="mx-auto flex w-full max-w-[800px] flex-col px-1">
           <automationCards.CreatedCard part={part} />
         </Message>
       )) : null}
-      {computerHistory ? <Message className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+      {computerHistory ? <Message className="mx-auto flex w-full max-w-[800px] flex-col px-1">
         <ComputerSessionHistory key={computerHistory.id} history={computerHistory} active={isLiveGroup && parentActive} renderAction={part => <ToolMessage part={part} />}
           live={computerWorking && isLastGroup ? { watching: watchingComputer, onWatch: watching => useComputerSessionHistoryStore.getState().setWatching(sessionId, watching) } : undefined}
           fileActions={savedFileActions}
           turnEndedAt={isLiveGroup && parentActive ? null : getMessageCompleted(lastItem.message)}
           turnStartedAt={getMessageCreated(items[0]!.message) ?? null}
           crew={crew} />
-      </Message> : crew ? <Message className="mx-auto flex w-full max-w-3xl flex-col px-2 md:px-10">
+      </Message> : crew ? <Message className="mx-auto flex w-full max-w-[800px] flex-col px-1">
         <ComputerCrewCard members={crew.members} onOpen={crew.onOpen} />
       </Message> : null}
       {groupSkillCards.length > 0 ? (
-        <div data-created-skills="" className="mx-auto mt-1 flex w-full max-w-3xl flex-col gap-2 px-2 md:px-10">
+        <div data-created-skills="" className="mx-auto mt-1 flex w-full max-w-[800px] flex-col gap-2 px-1">
           {groupSkillCards.map((card) => <CreatedSkillCard key={card.kind === "ready" ? card.skillId : card.key} card={card} />)}
         </div>
       ) : null}
@@ -2361,7 +2361,7 @@ export function MessageList({ messages: transcript, messageIdReplacements, statu
         ) : standalone
         }}
       >
-        {!hideBackgroundAgentsBanner && !runActive && backgroundCount > 0 && <div data-background-agents className="mx-auto flex w-full max-w-3xl items-center gap-3 px-2 py-2 text-sm text-muted-foreground md:px-10">
+        {!hideBackgroundAgentsBanner && !runActive && backgroundCount > 0 && <div data-background-agents className="mx-auto flex w-full max-w-[800px] items-center gap-3 px-1 py-2 text-sm text-muted-foreground">
           <span>{syncDegraded ? "Background activity — reconnecting…" : `${backgroundCount} ${backgroundCount === 1 ? "agent" : "agents"} running`}</span>
           {onStopSubagentSession && !syncDegraded ? (
             <button

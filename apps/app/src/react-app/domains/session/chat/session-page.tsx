@@ -2051,7 +2051,7 @@ export function SessionPage(pageProps: SessionPageProps) {
           status={sidebarStatus}
         />
         <SidebarInset
-          className="min-h-0 min-w-0 overflow-hidden bg-sidebar mac:bg-transparent"
+          className="min-h-0 min-w-0 overflow-hidden bg-sidebar windows:bg-dls-surface mac:bg-transparent"
         >
           <DebugRailProvider>
           <FloatingSlotProvider>

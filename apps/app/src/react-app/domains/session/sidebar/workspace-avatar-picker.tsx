@@ -24,12 +24,14 @@ type WorkspaceAvatarPickerProps = {
   workspaceId: string;
   label: string;
   sizeClass?: string;
+  expanded?: boolean;
 };
 
 export function WorkspaceAvatarPicker({
   workspaceId,
   label,
   sizeClass = "size-4",
+  expanded = false,
 }: WorkspaceAvatarPickerProps) {
   const preference = useWorkspaceAvatarPreference(workspaceId);
   const setColor = useWorkspaceAvatarStore((state) => state.setColor);
@@ -59,7 +61,7 @@ export function WorkspaceAvatarPicker({
           <button
             type="button"
             className={cn(
-              "inline-flex shrink-0 items-center justify-center rounded-full leading-none outline-none ring-offset-background transition focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex shrink-0 items-center justify-center rounded-sm leading-none outline-none ring-offset-background transition focus-visible:ring-2 focus-visible:ring-ring",
               sizeClass,
             )}
             aria-label={t("workspace_list.edit_avatar")}
@@ -77,6 +79,7 @@ export function WorkspaceAvatarPicker({
               sizeClass={sizeClass}
               color={preference?.color}
               imageUrl={preference?.imageUrl}
+              open={expanded}
             />
           </button>
         }

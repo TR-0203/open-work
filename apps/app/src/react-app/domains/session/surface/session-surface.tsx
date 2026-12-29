@@ -3110,7 +3110,7 @@ function WorkspaceSessionSurface(props: SessionSurfaceProps) {
       await props.respondQuestion?.(threadQuestion.id, answers);
     } : null;
   const threadQuestionCard = threadQuestion ? (
-    <div data-composer-interaction="question" className="mx-auto w-full max-w-3xl px-2 md:px-10">
+    <div data-composer-interaction="question" className="mx-auto w-full max-w-[800px] px-1">
       {threadQuestion.form ? (
         <AgentFormCard
           key={threadQuestion.id}
@@ -3344,7 +3344,7 @@ function WorkspaceSessionSurface(props: SessionSurfaceProps) {
           className={cn("absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y px-3 pb-4 pt-4 [scrollbar-gutter:stable] sm:px-5",
             !isDesktopRuntime() && "max-lg:[mask-image:linear-gradient(to_bottom,transparent,black_1rem)]")}
         >
-          <div ref={contentRef} className="mx-auto w-full max-w-[720px]">
+          <div ref={contentRef} className="mx-auto w-full max-w-[800px]">
             {findOwned ? <div aria-hidden className="h-12" /> : null}
             {queuedDrainState.phase.kind === "admission_unknown" ? (
               <TaskRecovery state="paused" title="无法确认您的消息是否已收到"

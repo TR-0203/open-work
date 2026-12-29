@@ -105,7 +105,7 @@ export function automationCanUseLabel(choice: AutomationCanUse, onThisComputer?:
 }
 
 export function automationCanUseNote(choice: AutomationCanUse) {
-  if (choice === "computer") return "需要在计划时间点在你的某台电脑上保持 OpenWork 开启。"
+  if (choice === "computer") return "需要在计划时间点在你的电脑上保持 OneBP Work 开启。"
   if (choice === "cloud-computer") return "在你的云端电脑上运行，即使桌面端离线也能执行。"
   return "在云端运行，即使你的电脑关机也能执行。"
 }

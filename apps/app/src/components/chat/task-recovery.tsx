@@ -32,7 +32,7 @@ export function TaskRecovery(props: {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}
-      className={props.compact ? "group/recovery not-prose min-w-0 py-1" : "group/recovery not-prose mx-auto w-full max-w-3xl px-2 py-2 md:px-10"}
+      className={props.compact ? "group/recovery not-prose min-w-0 py-1" : "group/recovery not-prose mx-auto w-full max-w-[800px] px-1 py-2"}
       data-testid={props.testId}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         {state === "retrying" ? (

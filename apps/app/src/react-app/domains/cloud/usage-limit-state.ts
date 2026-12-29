@@ -100,9 +100,14 @@ export type UsageLimitViewer = {
   planUpgrade?: boolean;
 };
 
+import { HIDE_OPENWORK_CLOUD } from "../settings/aihub-config";
+
 const useAnotherModel: UsageLimitAction = { id: "use_another_model", label: "使用其他模型", emphasis: "tertiary" };
 
 export function usageLimitActions(kind: UsageLimitKind, viewer: UsageLimitViewer): UsageLimitAction[] {
+  if (HIDE_OPENWORK_CLOUD) {
+    return [{ ...useAnotherModel, emphasis: "primary" }];
+  }
   if (kind === "free_auto") {
     if (!viewer.signedIn) {
       return [

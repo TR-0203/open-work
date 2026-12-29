@@ -33,6 +33,7 @@ import { AUTOMATION_FREE_MODEL, automationScheduleSchema } from "@openwork/types
 
 import { readDenSettings } from "@/app/lib/den"
 import { isDesktopRuntime } from "@/app/lib/runtime-env"
+import { HIDE_OPENWORK_CLOUD } from "@/react-app/domains/settings/aihub-config"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -269,8 +270,8 @@ export function AutomationsPage(props: {
     setRepairingModel(false)
   }
 
-  if (denAuth.status === "checking") return <LoadingState />
-  if (!denAuth.isSignedIn) {
+  if (!HIDE_OPENWORK_CLOUD && denAuth.status === "checking") return <LoadingState />
+  if (!HIDE_OPENWORK_CLOUD && !denAuth.isSignedIn) {
     return (
       <div className="h-full w-full" data-automations-signed-out>
         <CloudSignInEmptyState
@@ -326,7 +327,7 @@ export function AutomationsPage(props: {
             <p className="text-sm text-muted-foreground">
               {createChoices.length > 1
                 ? "创建后定时计划将立即生效。"
-                : createPlacement === "cloud" ? "在你的云端电脑上运行，创建后定时计划将立即生效。" : "在你的桌面电脑上运行，请在计划时间点保持 OpenWork 开启并连接。"}
+                : createPlacement === "cloud" ? "在你的云端电脑上运行，创建后定时计划将立即生效。" : "在你的桌面电脑上本地运行，请在计划时间点保持 OneBP Work 开启。"}
             </p>
           </div>
         </div>
@@ -721,13 +722,13 @@ export function AutomationsPage(props: {
             <Card variant="outline">
               <CardHeader>
                 <CardTitle>{detail.revision.executionTarget === "cloud" ? "云端电脑" : "桌面电脑"}</CardTitle>
-                <CardDescription>{detail.revision.executionTarget === "cloud" ? "在你的云端电脑上运行，即使桌面端离线也能执行。" : "在你的桌面电脑上运行，请在计划时间点保持 OpenWork 开启并连接。"}</CardDescription>
+                <CardDescription>{detail.revision.executionTarget === "cloud" ? "在你的云端电脑上运行，即使桌面端离线也能执行。" : "在你的桌面电脑上本地运行，请在计划时间点保持 OneBP Work 开启。"}</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
                 <div className="min-w-0"><span className="text-muted-foreground">模型</span><p className="break-words">{describeAutomationModel(detail.revision.model, modelsFor(detailPlacement, detail.revision.workspaceId))}</p></div>
                 <div className="min-w-0"><span className="text-muted-foreground">下次运行</span><p className="break-words">{task.state === "needs_attention" ? "暂无后续运行计划" : formatAutomationTime(task.nextDueAt)}</p></div>
                 <div className="min-w-0"><span className="text-muted-foreground">运行时长限制</span><p className="break-words">{Math.round(detail.revision.maximumRuntimeMs / 60_000)} 分钟</p></div>
-                <div className="min-w-0"><span className="text-muted-foreground">集成</span><p className="break-words">你可用的 OpenWork Connect 工具</p></div>
+                <div className="min-w-0"><span className="text-muted-foreground">集成</span><p className="break-words">{HIDE_OPENWORK_CLOUD ? "本地已配置的技能与 MCP 工具" : "你可用的 OpenWork Connect 工具"}</p></div>
               </CardContent>
             </Card>
 
@@ -833,7 +834,9 @@ export function AutomationsPage(props: {
                     ? "创建在你的桌面端或云端运行的任务。"
                     : placement === "cloud"
                       ? "创建在云端电脑上运行的任务，即使桌面端离线也能执行。"
-                      : "为此桌面电脑创建任务。如需在电脑离线时运行的任务，请在 OpenWork Web 中创建云端自动化任务。"}
+                      : HIDE_OPENWORK_CLOUD
+                        ? "创建本地定时任务，按计划在当前桌面端自动执行。"
+                        : "为此桌面电脑创建任务。如需在电脑离线时运行的任务，请在 OpenWork Web 中创建云端自动化任务。"}
               </EmptyDescription>
             ) : null}
           </EmptyHeader>

@@ -51,7 +51,7 @@ export const BackgroundTaskNotice = React.memo(function BackgroundTaskNotice({ m
 }) {
   return (
     <Message
-      className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10"
+      className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1"
       data-message-id={message.id}
       data-message-role={message.role}
     >
@@ -99,7 +99,7 @@ export function SubagentNoticeLine({ notice }: { notice: SubagentNotice }) {
 export const SubagentNoticeRow = React.memo(function SubagentNoticeRow({ message, notice }: { message: UIMessage; notice: SubagentNotice }) {
   return (
     <Message
-      className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10"
+      className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1"
       data-message-id={message.id}
       data-message-role={message.role}
     >
@@ -154,7 +154,7 @@ export const BackgroundTasksLabel = React.memo(function BackgroundTasksLabel({ s
 
 export const BackgroundTasksMessage = React.memo(function BackgroundTasksMessage(props: BackgroundTasksProps) {
   return (
-    <Message className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-2 md:px-10">
+    <Message className="mx-auto flex w-full max-w-[800px] flex-col items-start gap-2 px-1">
       <div role="status" data-background-tasks-line="" className="py-1 text-sm text-muted-foreground">
         <BackgroundTasksLabel {...props} />
       </div>

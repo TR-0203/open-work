@@ -2303,16 +2303,37 @@ function macosVibrancyForCurrentTheme() {
   return nativeTheme.shouldUseDarkColors ? "under-window" : "sidebar";
 }
 
+function windowsWindowBackgroundForTheme(dark) {
+  return dark ? "#111113" : "#fcfcfd";
+}
+
+function windowsTitleBarOverlayForTheme(dark) {
+  return dark
+    ? { color: "#111113", symbolColor: "#edeef0", height: 40 }
+    : { color: "#fcfcfd", symbolColor: "#1c2024", height: 40 };
+}
+
+function syncMainWindowThemeChrome() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (process.platform === "darwin") {
+    mainWindow.setVibrancy(macosVibrancyForCurrentTheme());
+    mainWindow.setBackgroundColor("#00000001");
+    return;
+  }
+  const dark = nativeTheme.shouldUseDarkColors;
+  mainWindow.setBackgroundColor(windowsWindowBackgroundForTheme(dark));
+  if (typeof mainWindow.setTitleBarOverlay === "function") {
+    try {
+      mainWindow.setTitleBarOverlay(windowsTitleBarOverlayForTheme(dark));
+    } catch {
+      // Ignore if the platform or window state does not support updating the overlay.
+    }
+  }
+}
+
 function applyNativeTheme(mode) {
   nativeTheme.themeSource = mode;
-
-  if (process.platform !== "darwin") {
-    return true;
-  }
-
-  mainWindow?.setVibrancy(macosVibrancyForCurrentTheme());
-  mainWindow?.setBackgroundColor("#00000001");
-
+  syncMainWindowThemeChrome();
   return true;
 }
 
@@ -3155,9 +3176,11 @@ async function createMainWindowInner() {
       visualEffectState: "active",
     });
   } else {
+    const dark = nativeTheme.shouldUseDarkColors;
     Object.assign(windowAppearanceOptions, {
+      backgroundColor: windowsWindowBackgroundForTheme(dark),
       titleBarStyle: "hidden",
-      titleBarOverlay: { height: 40 },
+      titleBarOverlay: windowsTitleBarOverlayForTheme(dark),
     });
   }
 
@@ -3223,6 +3246,18 @@ async function createMainWindowInner() {
   };
   mainWindow.on("enter-full-screen", publishFullscreen);
   mainWindow.on("leave-full-screen", publishFullscreen);
+
+  const publishMaximized = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.webContents.send("openwork:window-maximized", mainWindow.isMaximized());
+  };
+  mainWindow.on("maximize", publishMaximized);
+  mainWindow.on("unmaximize", publishMaximized);
+
+  nativeTheme.on("updated", syncMainWindowThemeChrome);
+  mainWindow.once("closed", () => {
+    nativeTheme.off("updated", syncMainWindowThemeChrome);
+  });
 
   const trackedWindow = mainWindow;
   const windowInView = trackWindowInView({
@@ -3406,6 +3441,9 @@ ipcMain.on("openwork:desktop-distribution-sync", (event) => {
 });
 ipcMain.on("openwork:window-fullscreen-sync", (event) => {
   event.returnValue = BrowserWindow.fromWebContents(event.sender)?.isFullScreen() ?? false;
+});
+ipcMain.on("openwork:window-maximized-sync", (event) => {
+  event.returnValue = BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false;
 });
 ipcMain.on("openwork:window-in-view-sync", (event) => {
   event.returnValue = event.sender === mainWindow?.webContents ? mainWindowInView?.inView() ?? true : true;

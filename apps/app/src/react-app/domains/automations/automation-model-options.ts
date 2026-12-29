@@ -9,6 +9,7 @@ import {
   findAutomationModelOption,
   type AutomationModelOption,
 } from "@openwork/types/automation-models"
+import { AIHUB_PROVIDER_CONFIG, HIDE_OPENWORK_CLOUD } from "../settings/aihub-config"
 
 export type AutomationCatalogModel = ProviderListItem["models"][string] & { providerName?: string }
 
@@ -30,6 +31,14 @@ export type AutomationModelAvailability = {
 
 const isGatewaySyncedToEveryWorkspace = (providerId: string) => providerId.startsWith("ipr_")
 
+const HIDDEN_CLOUD_PROVIDER_IDS = new Set(["openwork", "openwork-free", "openwork-auto", "openwork-cloud"])
+
+function compareWithAihubFirst(left: AutomationModelOption, right: AutomationModelOption) {
+  const leftAihub = left.providerId === AIHUB_PROVIDER_CONFIG.providerId ? 0 : 1
+  const rightAihub = right.providerId === AIHUB_PROVIDER_CONFIG.providerId ? 0 : 1
+  return leftAihub - rightAihub || compareAutomationModelOptions(left, right)
+}
+
 export function automationModelOptions(
   providers: readonly DenOrgLlmProvider[],
   options: AutomationModelAvailability = {},
@@ -40,13 +49,13 @@ export function automationModelOptions(
     return [
       ...fromDen.filter((model) => Boolean(catalog[model.providerId]?.[model.modelId])),
       ...desktopRuntimeModelOptions(catalog),
-    ].sort(compareAutomationModelOptions)
+    ].sort(compareWithAihubFirst)
   }
   if (desktopWideCatalog === undefined) return fromDen
   return [
     ...fromDen,
     ...desktopRuntimeModelOptions(desktopWideCatalog, isGatewaySyncedToEveryWorkspace),
-  ].sort(compareAutomationModelOptions)
+  ].sort(compareWithAihubFirst)
 }
 
 function desktopRuntimeModelOptions(
@@ -54,7 +63,11 @@ function desktopRuntimeModelOptions(
   include: (providerId: string) => boolean = () => true,
 ): AutomationModelOption[] {
   return Object.entries(catalog)
-    .filter(([providerId]) => !isDenAuthorizedAutomationProvider(providerId) && include(providerId))
+    .filter(([providerId]) =>
+      !isDenAuthorizedAutomationProvider(providerId)
+      && (!HIDE_OPENWORK_CLOUD || !HIDDEN_CLOUD_PROVIDER_IDS.has(providerId))
+      && include(providerId),
+    )
     .flatMap(([providerId, models]) => Object.entries(models).map(([modelId, model]): AutomationModelOption => ({
       providerId,
       modelId,

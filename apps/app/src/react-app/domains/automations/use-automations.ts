@@ -8,6 +8,8 @@ import { useDenAuth } from "@/react-app/domains/cloud/den-auth-provider"
 import { useDesktopRestriction } from "@/react-app/domains/cloud/desktop-config-provider"
 import { dispatchAutomationsStateChanged } from "./automation-events"
 import { automationModelOptions, type AutomationProviderCatalog } from "./automation-model-options"
+import { HIDE_OPENWORK_CLOUD } from "@/react-app/domains/settings/aihub-config"
+import { getLocalAutomationsClient } from "./local-automations-client"
 
 export const ACTIVE_RUN_STATUSES = new Set<AutomationRun["status"]>(["queued", "claimed", "running"])
 export const AUTOMATIONS_FAST_POLL_MS = 10_000
@@ -32,14 +34,21 @@ export type AutomationsDenContext = {
 export function useAutomationsDenContext(): AutomationsDenContext {
   const denAuth = useDenAuth()
   const settings = readDenSettings()
-  const organizationId = settings.activeOrgId?.trim() || null
+  const organizationId = HIDE_OPENWORK_CLOUD ? "local" : (settings.activeOrgId?.trim() || null)
   const token = settings.authToken?.trim() || null
   const client = useMemo(
-    () => token ? createDenClient({ baseUrl: settings.baseUrl, token }) : null,
+    () => HIDE_OPENWORK_CLOUD
+      ? getLocalAutomationsClient()
+      : (token ? createDenClient({ baseUrl: settings.baseUrl, token }) : null),
     [settings.baseUrl, token],
   )
   const queryRoot = useMemo(() => ["den", "automations", organizationId] as const, [organizationId])
-  return { client, organizationId, ready: denAuth.isSignedIn && Boolean(client && organizationId), queryRoot }
+  return {
+    client,
+    organizationId,
+    ready: HIDE_OPENWORK_CLOUD ? true : (denAuth.isSignedIn && Boolean(client && organizationId)),
+    queryRoot,
+  }
 }
 
 export function useAutomationListQuery(context: AutomationsDenContext) {
@@ -52,7 +61,7 @@ export function useAutomationListQuery(context: AutomationsDenContext) {
 }
 
 export function useAutomationSharingEnabled(context: AutomationsDenContext) {
-  return context.ready
+  return HIDE_OPENWORK_CLOUD ? false : context.ready
 }
 
 export function useAutomationArchiveRestoreEnabled(context: AutomationsDenContext) {
@@ -138,11 +147,11 @@ export function useAutomationModelChoices(context: AutomationsDenContext, provid
     enabled: context.ready,
   })
   const desktop = useMemo(
-    () => automationModelOptions(providersQuery.data ?? [], { includeFreeStarter: !zenModelRestricted, catalog: providerCatalog }),
+    () => automationModelOptions(providersQuery.data ?? [], { includeFreeStarter: !HIDE_OPENWORK_CLOUD && !zenModelRestricted, catalog: providerCatalog }),
     [providerCatalog, providersQuery.data, zenModelRestricted],
   )
   const desktopOtherWorkspace = useMemo(
-    () => automationModelOptions(providersQuery.data ?? [], { includeFreeStarter: !zenModelRestricted, desktopWideCatalog: providerCatalog }),
+    () => automationModelOptions(providersQuery.data ?? [], { includeFreeStarter: !HIDE_OPENWORK_CLOUD && !zenModelRestricted, desktopWideCatalog: providerCatalog }),
     [providerCatalog, providersQuery.data, zenModelRestricted],
   )
   const cloud = useMemo(() => automationModelOptions(providersQuery.data ?? [], { includeFreeStarter: false }), [providersQuery.data])

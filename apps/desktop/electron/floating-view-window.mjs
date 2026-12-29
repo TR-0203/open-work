@@ -45,7 +45,12 @@ export function floatingViewWindowOptions({ url, frameName, dark = false, platfo
     // The tab strip sits in the title bar, with the same controls as the app window.
     ...(platform === "darwin"
       ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 20, y: 18 } }
-      : { titleBarStyle: "hidden", titleBarOverlay: { height: 40 } }),
+      : {
+          titleBarStyle: "hidden",
+          titleBarOverlay: dark
+            ? { color: "#111113", symbolColor: "#edeef0", height: 40 }
+            : { color: "#fcfcfd", symbolColor: "#1c2024", height: 40 },
+        }),
     minWidth: 480,
     minHeight: 320,
     // The app's --background, so the window never flashes before styles arrive.
