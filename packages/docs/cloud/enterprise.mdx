@@ -1,0 +1,31 @@
+---
+title: "Enterprise"
+description: "Deploy OpenWork on your own infrastructure"
+---
+
+Want to run OpenWork on your own infra? We'll help you get there.
+
+OpenWork can be deployed inside your VPC or on-prem, with SSO, audit logs, and controls over which models and tools your team can use. If you're exploring a self-hosted or private-cloud rollout, talk to us.
+
+<Card title="Book a call with our team" icon="calendar" href="https://calendar.app.google/86QpCENvhfEzDFLu5">
+  Schedule a 30-minute intro at [calendar.app.google/86QpCENvhfEzDFLu5](https://calendar.app.google/86QpCENvhfEzDFLu5) to scope your deployment.
+</Card>
+
+## What we'll cover
+
+- Your target environment (cloud provider, VPC, on-prem)
+- Identity, access, and audit requirements
+- Model and tool allowlists
+- Rollout plan and support model
+
+Prefer email? Reach us at [team@openworklabs.com](mailto:team@openworklabs.com?subject=Enterprise%20deployment).
+
+## Phased self-hosted rollout
+
+We recommend rolling out self-hosted OpenWork in phases: start with Phase 1 (Den web, Den API, MySQL, AI Gateway, SSO/SCIM, and Enterprise Desktop), then expand to [Workbot on Kubernetes](/self-host/workbot-kubernetes), Cloud Automations, and optional [self-hosted sandboxes](/self-host/sandbox-link) with guidance from our team. See [Roll out self-hosted OpenWork in phases](/self-host/phased-rollout) for the Phase 1 blueprint and progressive rollout path.
+
+## How desktop deployment works
+
+Rolling OpenWork out to a fleet does not involve a custom installer build. Deploy the **OpenWork Enterprise binary**, which has its own update channel and requires activation through browser sign-in. You can push `desktop-bootstrap.json` through MDM to pre-fill the server address. Users still sign in through the browser and confirm the server in a system dialog. Certificates come from the OS trust stores you already manage. Desktop feature policies stay saved in Den but are not enforced while they are being redesigned.
+
+See [Enterprise desktop deployment](/start-here/enterprise-desktop-deployment) for the full reference.
