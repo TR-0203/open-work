@@ -49,7 +49,46 @@ jobs:
 
       - name: Stamp build version
         shell: bash
-        run: node scripts/release/stamp-version.mjs --version 0.1.0-zh.1
+        run: node scripts/release/stamp-version.mjs --version 0.18.85-zh.1
+
+      # Keep this personal build from updating itself back to an upstream
+      # release (the default feed is different-ai/openwork, whose version
+      # numbers are higher than the stamped zh build).
+      - name: Point update feeds at this repository
+        shell: bash
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const edit = (file, pairs) => {
+            let s = fs.readFileSync(file, 'utf8');
+            for (const [from, to] of pairs) {
+              if (!s.includes(from)) throw new Error(`missing "${from}" in ${file}`);
+              s = s.split(from).join(to);
+            }
+            fs.writeFileSync(file, s);
+          };
+          edit('apps/desktop/electron-builder.yml', [
+            ['owner: different-ai', 'owner: TR-0203'],
+            ['repo: openwork', 'repo: open-work'],
+          ]);
+          edit('apps/desktop/electron/main.mjs', [
+            ['https://github.com/different-ai/openwork/releases/latest/download', 'https://github.com/TR-0203/open-work/releases/latest/download'],
+            ['https://github.com/different-ai/openwork/releases/latest', 'https://github.com/TR-0203/open-work/releases/latest'],
+          ]);
+          edit('apps/desktop/electron/updater.mjs', [
+            ['https://github.com/different-ai/openwork/releases/', 'https://github.com/TR-0203/open-work/releases/'],
+          ]);
+          edit('apps/desktop/electron/recovery.mjs', [
+            ['https://github.com/different-ai/openwork/releases/download/', 'https://github.com/TR-0203/open-work/releases/download/'],
+            ['/different-ai/openwork/releases/download/', '/TR-0203/open-work/releases/download/'],
+          ]);
+          edit('apps/app/src/app/lib/release-channels.ts', [
+            ['https://github.com/different-ai/openwork/releases/', 'https://github.com/TR-0203/open-work/releases/'],
+          ]);
+          edit('apps/app/src/app/lib/electron-alpha.ts', [
+            ['https://github.com/different-ai/openwork/releases/', 'https://github.com/TR-0203/open-work/releases/'],
+          ]);
+          EOF
 
       - name: Build Electron app
         env:
