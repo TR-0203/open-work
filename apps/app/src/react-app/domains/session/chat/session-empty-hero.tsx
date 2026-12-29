@@ -1,6 +1,8 @@
 /** @jsxImportSource react */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, FileText, Folder, Layers, NotebookPen, Plug, Table2, X, Zap, type LucideIcon } from "lucide-react";
+import { useNavigate } from "react-router";
+import { ArrowRight, FileText, Folder, KeyRound, Layers, NotebookPen, Plug, Table2, X, Zap, type LucideIcon } from "lucide-react";
+import { HIDE_OPENWORK_CLOUD, useAihubMeta } from "@/react-app/domains/settings/aihub-config";
 
 import { DEFAULT_MODEL } from "@/app/constants";
 import { getDisplaySessionTitle } from "@/app/lib/session-title";
@@ -284,7 +286,7 @@ export function SessionEmptyHero(props: SessionEmptyHeroProps) {
       />
       </div>
 
-      {showModelsHint ? (
+      {!HIDE_OPENWORK_CLOUD && showModelsHint ? (
         <div
           className="flex items-center justify-center gap-2 text-[12px] text-muted-foreground"
           data-testid="openwork-models-hint"
@@ -313,7 +315,9 @@ export function SessionEmptyHero(props: SessionEmptyHeroProps) {
         </div>
       ) : null}
 
-      {!showModelsHint && canAddProviders && props.providerCount === 0 && props.onOpenProviderAuth ? (
+      {HIDE_OPENWORK_CLOUD ? (
+        <AihubQuickConnectCard />
+      ) : !showModelsHint && canAddProviders && props.providerCount === 0 && props.onOpenProviderAuth ? (
         <button
           type="button"
           className="flex w-full items-start gap-3 rounded-xl border border-blue-7/50 bg-blue-2/40 p-3.5 text-left transition-colors hover:bg-blue-3/50"
@@ -352,5 +356,27 @@ export function SessionEmptyHero(props: SessionEmptyHeroProps) {
         ))}
       </div>}
     </div>
+  );
+}
+
+function AihubQuickConnectCard() {
+  const navigate = useNavigate();
+  const aihubMeta = useAihubMeta();
+  if (aihubMeta.configured) return null;
+  return (
+    <button
+      type="button"
+      className="flex w-full items-start gap-3 rounded-xl border border-blue-7/50 bg-blue-2/40 p-3.5 text-left transition-colors hover:bg-blue-3/50"
+      onClick={() => navigate("/settings/aihub")}
+    >
+      <KeyRound className="mt-0.5 size-4 shrink-0 text-blue-10" />
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px] font-medium text-foreground">配置公司 AIHub 密钥</div>
+        <div className="mt-0.5 text-[12px] text-muted-foreground">
+          已默认预置 gpuhub-api.glmszq.com，输入你的 Token 即可自动同步模型并开始对话。
+        </div>
+      </div>
+      <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+    </button>
   );
 }

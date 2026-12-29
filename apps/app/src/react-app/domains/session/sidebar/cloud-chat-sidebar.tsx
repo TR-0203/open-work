@@ -28,7 +28,7 @@ export function CloudChatSidebar({ threadKey, onOpen, onNew, signOut, searchOpen
   return <Sidebar collapsible="offcanvas" className="h-dvh border-e-0 group-data-[side=left]:border-e-0">
     <SidebarTitlebar />
     <div className="flex shrink-0 items-center pr-2">
-      <SidebarBrand name="OpenWork" />
+      <SidebarBrand name="OneBP Work" />
       {open || isMobile ? <SidebarActions onOpenSessionSearch={() => setSearchOpen(true)} /> : null}
     </div>
     <SidebarHeader className="mb-0 mt-2">

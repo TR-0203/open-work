@@ -19,6 +19,7 @@ import { cleanProviderSlug, CredentialHealthStatus, formatGatewayModelPreview, L
 import type { DeviceProviderShareRow } from "../provider-share/device-provider-share";
 
 import { accountMethod, type ProviderAccount } from "@/react-app/infra/provider-accounts";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 
 export type ConnectedProvider = {
   accounts?: ProviderAccount[];
@@ -133,6 +134,7 @@ export function aiProvidersDescription(input: { signedIn: boolean; organizationN
   const base = input.canShare
     ? "Agent 可在此工作区中使用的模型。除非你主动共享，否则密钥仅保留在此设备上。"
     : "Agent 可在此工作区中使用的模型。你在此处添加的密钥仅保留在此设备上。";
+  if (HIDE_OPENWORK_CLOUD) return base;
   return input.signedIn
     ? `${base} 来自 ${input.organizationName || "你的组织"} 的提供商会自动包含在内，并通过 OpenWork Gateway 运行。`
     : `${base} 登录 OpenWork 即可获取你的组织已付费提供的提供商。`;
@@ -151,7 +153,7 @@ export function AiSettingsView(props: AiSettingsViewProps) {
   const local = props.connectedProviders.filter((provider) => provider.id !== CLAUDE_AGENT_PROVIDER_ID && !managed(provider) && provider.id !== AUTO_PROVIDER_ID && !isKeylessZenProvider(provider));
   const organization = props.connectedProviders.filter(provider => managed(provider) && (!props.audience || provider.id !== "openwork"));
   const disabled = props.onEnableProvider ? props.disabledProviders ?? [] : [];
-  const showAuto = props.showOpenWorkModelsDeviceRow !== false && !props.autoSwitchedOff && Boolean(props.autoPreferences || props.connectedProviders.some((provider) => provider.id === AUTO_PROVIDER_ID));
+  const showAuto = !HIDE_OPENWORK_CLOUD && props.showOpenWorkModelsDeviceRow !== false && !props.autoSwitchedOff && Boolean(props.autoPreferences || props.connectedProviders.some((provider) => provider.id === AUTO_PROVIDER_ID));
   const autoOff = props.autoPreferences?.enabled === false;
   const autoAvailable = props.autoPreferences?.available ?? ready;
   const autoRow = showAuto ? <ProviderRow
@@ -270,7 +272,7 @@ export function AiSettingsView(props: AiSettingsViewProps) {
       {props.providerDisconnectError ? <SettingsNotice tone="error">{props.providerDisconnectError}</SettingsNotice> : null}
     </section>
 
-    {props.cloudProvidersView ?? (organization.length || props.gatewayConnectProviders?.length ? <section className="flex flex-col gap-3">
+    {HIDE_OPENWORK_CLOUD ? null : (props.cloudProvidersView ?? (organization.length || props.gatewayConnectProviders?.length ? <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-medium text-dls-text">来自 {props.organizationName || "你的组织"}</h2>
         {props.onOpenDen ? <Button variant="ghost" onClick={props.onOpenDen}>在 Den 中打开</Button> : null}
@@ -279,7 +281,7 @@ export function AiSettingsView(props: AiSettingsViewProps) {
         {organization.map((provider) => <ProviderRow key={provider.id} scope="organization" tile={<ProviderTile providerId={provider.id} name={provider.name} />} name={provider.name} status={<CredentialHealthStatus health={providerHealth(provider.id)} />} meta={<ProviderMeta id={cleanProviderSlug(provider.id)} parts={["在 Den 中管理"]} />} actions={providerHealth(provider.id) === "rejected" ? <span className="text-xs text-muted-foreground">请联系管理员</span> : null} />)}
         {props.gatewayConnectProviders?.map((provider) => <GatewayConnectRow key={gatewayConnectProviderKey(provider)} provider={provider} busy={props.connectingGatewayProviderId === gatewayConnectProviderKey(provider)} onConnect={props.onConnectGatewayProvider} onCancel={props.onCancelGatewayConnect} />)}
       </ProviderList>
-    </section> : null)}
+    </section> : null))}
     {props.audience ? <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dls-border pt-3">
       <Button variant="ghost" size="sm" className="-ml-3 text-muted-foreground" onClick={props.onLocalModels}><ChevronRight />本地模型</Button>
     </div> : null}

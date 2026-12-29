@@ -201,6 +201,20 @@ export function libraryAddKindsForFilter(filter: string): LibraryAddKind[] {
   }
 }
 
+export function localLibraryAddKindsForFilter(filter: string): LibraryAddKind[] {
+  switch (filter) {
+    case "all":
+      return ["skill", "mcp"];
+    case "skill":
+      return ["skill"];
+    case "mcp":
+    case "connection":
+      return ["mcp"];
+    default:
+      return [];
+  }
+}
+
 export function isLibraryAuthorableKind(kind: LibraryAddKind): kind is LibraryAuthorableKind {
   return kind === "skill" || kind === "command" || kind === "agent" || kind === "plugin" || kind === "mcp";
 }
@@ -215,10 +229,17 @@ export function libraryAddAction(
   options: {
     cloudSignedIn: boolean;
     allowManageExtensions: boolean;
+    localOnly?: boolean;
   },
 ): LibraryAddAction | null {
   if (addKind === "workspace-mcp") {
     return options.allowManageExtensions ? { type: "workspace-mcp" } : null;
+  }
+  if (options.localOnly) {
+    if (addKind === "skill" || addKind === "mcp") {
+      return { type: "den-modal", kind: addKind };
+    }
+    return null;
   }
   if (!options.cloudSignedIn) return null;
   if (addKind === "connection") return { type: "connector-catalog" };

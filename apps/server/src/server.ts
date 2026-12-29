@@ -3999,6 +3999,149 @@ function createRoutes(
     return jsonResponse({ items });
   });
 
+  addRoute(routes, "POST", "/aihub/models", "client", async (ctx) => {
+    const body = await readJsonBody(ctx.request);
+    const rawBaseUrl = typeof body.baseUrl === "string" && body.baseUrl.trim()
+      ? body.baseUrl.trim()
+      : "https://gpuhub-api.glmszq.com";
+    const apiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+    if (!apiKey) {
+      throw new ApiError(400, "invalid_payload", "请输入 API Key / Token。");
+    }
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawBaseUrl);
+    } catch {
+      throw new ApiError(400, "invalid_payload", "服务地址格式不正确，请填写有效的 http(s) URL。");
+    }
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new ApiError(400, "invalid_payload", "仅支持 http:// 或 https:// 协议的服务地址。");
+    }
+
+    const normalizedRoot = rawBaseUrl.replace(/\/+$/, "");
+    const modelsUrl = /\/v1$/i.test(normalizedRoot)
+      ? `${normalizedRoot}/models`
+      : `${normalizedRoot}/v1/models`;
+
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    };
+
+    const fetchDirect = async (target: string): Promise<{ status: number; text: string }> => {
+      const targetUrl = new URL(target);
+      const transport = targetUrl.protocol === "https:"
+        ? await import("node:https")
+        : await import("node:http");
+      return new Promise((resolveReq, rejectReq) => {
+        const req = transport.request(targetUrl, {
+          method: "GET",
+          headers,
+          timeout: 15_000,
+        }, (res) => {
+          const chunks: Buffer[] = [];
+          res.on("data", (chunk: Buffer | string) => chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk));
+          res.on("end", () => {
+            resolveReq({
+              status: res.statusCode ?? 0,
+              text: Buffer.concat(chunks).toString("utf8"),
+            });
+          });
+        });
+        req.on("timeout", () => {
+          req.destroy(new Error("请求超时（15 秒）"));
+        });
+        req.on("error", rejectReq);
+        req.end();
+      });
+    };
+
+    let status = 0;
+    let responseText = "";
+    try {
+      const direct = await fetchDirect(modelsUrl);
+      status = direct.status;
+      responseText = direct.text;
+    } catch (directError) {
+      try {
+        const fallback = await fetch(modelsUrl, {
+          method: "GET",
+          headers,
+          signal: AbortSignal.timeout(15_000),
+        });
+        status = fallback.status;
+        responseText = await fallback.text();
+      } catch {
+        const detail = directError instanceof Error ? directError.message : String(directError);
+        throw new ApiError(502, "upstream_unreachable", `无法连接到 ${modelsUrl}：${detail}`);
+      }
+    }
+
+    let parsed: unknown = null;
+    try {
+      parsed = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (status < 200 || status >= 300) {
+      const upstreamError = isRecord(parsed) && isRecord(parsed.error) && typeof parsed.error.message === "string"
+        ? parsed.error.message
+        : isRecord(parsed) && typeof parsed.message === "string"
+          ? parsed.message
+          : responseText.trim().slice(0, 200);
+      if (status === 401 || status === 403) {
+        throw new ApiError(401, "invalid_api_key", `密钥校验失败（HTTP ${status}）：${upstreamError || "API Key 无效或已禁用"}`);
+      }
+      throw new ApiError(502, "upstream_error", `获取模型列表失败（HTTP ${status}）：${upstreamError || "上游服务返回错误"}`);
+    }
+
+    const rawList = isRecord(parsed) && Array.isArray(parsed.data)
+      ? parsed.data
+      : isRecord(parsed) && Array.isArray(parsed.models)
+        ? parsed.models
+        : Array.isArray(parsed)
+          ? parsed
+          : [];
+
+    const seen = new Set<string>();
+    const models: Array<{ id: string; name: string }> = [];
+    for (const item of rawList) {
+      if (typeof item === "string") {
+        const id = item.trim();
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          models.push({ id, name: id });
+        }
+        continue;
+      }
+      if (!isRecord(item)) continue;
+      const id = typeof item.id === "string"
+        ? item.id.trim()
+        : typeof item.model === "string"
+          ? item.model.trim()
+          : "";
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const displayName = typeof item.display_name === "string" && item.display_name.trim()
+        ? item.display_name.trim()
+        : typeof item.name === "string" && item.name.trim()
+          ? item.name.trim()
+          : id;
+      models.push({ id, name: displayName });
+    }
+
+    return jsonResponse({
+      ok: true,
+      baseUrl: normalizedRoot,
+      modelsUrl,
+      models,
+    });
+  });
+
   addRoute(routes, "PATCH", "/workspace/:id/config", "client", async (ctx) => {
     ensureWritable(config);
     requireClientScope(ctx, "collaborator");

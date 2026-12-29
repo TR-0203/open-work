@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 
 import { desktopRestrictionNotice } from "../../../../app/cloud/desktop-app-restrictions";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
+import { localLibraryAddKindsForFilter } from "../library";
 import { OpencodeConnectionsImport, type OpencodeConnectionsImportSource } from "../../connections/opencode-connections-import";
 import { isBuiltInOpenWorkExtension, getMcpServerName, type McpDirectoryInfo } from "../../../../app/constants";
 import { evaluateEnablement } from "../../../../app/enablement";
@@ -593,28 +595,31 @@ export function McpView(props: McpViewProps) {
   const libraryAddOptions = {
     cloudSignedIn: libraryCloudSignedIn && Boolean(activeOrganizationId) && denAuth.status !== "unavailable",
     allowManageExtensions: props.allowManageExtensions,
+    localOnly: HIDE_OPENWORK_CLOUD,
   };
-  const libraryAddKinds = libraryAddKindsForFilter(filter).filter((kind) => (
+  const libraryAddKinds = (HIDE_OPENWORK_CLOUD ? localLibraryAddKindsForFilter(filter) : libraryAddKindsForFilter(filter)).filter((kind) => (
     libraryAddAction(kind, libraryAddOptions) !== null
   ));
   const inventoryError = props.inventoryError ?? props.orgMcpError ?? null;
-  const cloudIssue = denAuth.status === "checking"
-    ? t("den.checking_session")
-    : denAuth.status === "unavailable"
-      ? t("extensions.cloud_unavailable")
-      : !libraryCloudSignedIn
-        ? t("extensions.add_sign_in_required")
-        : !activeOrganizationId
-          ? t("extensions.cloud_choose_org")
-          : undefined;
+  const cloudIssue = HIDE_OPENWORK_CLOUD
+    ? undefined
+    : denAuth.status === "checking"
+      ? t("den.checking_session")
+      : denAuth.status === "unavailable"
+        ? t("extensions.cloud_unavailable")
+        : !libraryCloudSignedIn
+          ? t("extensions.add_sign_in_required")
+          : !activeOrganizationId
+            ? t("extensions.cloud_choose_org")
+            : undefined;
   const addDisabledReason = cloudIssue ?? (!props.createLibraryItem ? t("extensions.cloud_unavailable") : undefined);
-  const signedOut = !libraryCloudSignedIn && denAuth.status !== "checking";
-  const addControl = signedOut || props.guidedConnectors ? null : (
+  const signedOut = HIDE_OPENWORK_CLOUD ? false : !libraryCloudSignedIn && denAuth.status !== "checking";
+  const addControl = signedOut || (!HIDE_OPENWORK_CLOUD && props.guidedConnectors) ? null : (
     <LibraryAddControl
-      kinds={libraryAddKindsForFilter("all")}
+      kinds={HIDE_OPENWORK_CLOUD ? localLibraryAddKindsForFilter("all") : libraryAddKindsForFilter("all")}
       connectorCues={connectorCues}
       variant="default"
-      pending={denAuth.status === "checking"}
+      pending={!HIDE_OPENWORK_CLOUD && denAuth.status === "checking"}
       disabledReason={addDisabledReason}
       label={t("extensions.add_to_library")}
       onSelect={(kind) => handleAddKind(kind)}
@@ -773,6 +778,16 @@ export function McpView(props: McpViewProps) {
   };
 
   const handleCreateLibraryItem = async (kind: LibraryAuthorableKind, input: CreateLibraryItemInput) => {
+    if (HIDE_OPENWORK_CLOUD) {
+      await createLibraryItem(kind, input);
+      setScreen({ kind: "list" });
+      refreshLibrary();
+      props.onRefresh?.();
+      toast.success("已添加到本地工作区", {
+        description: kind === "skill" ? "技能已保存，可在对话中直接使用。" : "MCP 服务器已写入本地配置。",
+      });
+      return;
+    }
     const handoff = kind === "mcp" ? beginConnectorHandoff() : null;
     if (kind === "mcp" && addsPersonalConnection) {
       await createPersonalConnection(input, handoff);
@@ -2116,7 +2131,7 @@ export function McpView(props: McpViewProps) {
           cloudIssue={cloudIssue}
           onAdd={!addDisabledReason && libraryAddKinds[0] ? () => handleAddKind(libraryAddKinds[0]) : undefined}
           onClearSearch={() => setSearch("")}
-          onOpenCloudAccount={!libraryCloudSignedIn || !activeOrganizationId ? props.onOpenCloudAccount : undefined}
+          onOpenCloudAccount={!HIDE_OPENWORK_CLOUD && (!libraryCloudSignedIn || !activeOrganizationId) ? props.onOpenCloudAccount : undefined}
           onRefresh={denAuth.status === "unavailable" || inventoryError ? props.onRefresh : undefined}
           error={inventoryError}
         />

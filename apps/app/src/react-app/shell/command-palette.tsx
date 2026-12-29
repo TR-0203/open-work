@@ -13,6 +13,7 @@ import type { Agent } from "@opencode-ai/sdk/v2/client";
 import type { OpenworkServerClient } from "@/app/lib/openwork-server";
 import { useOpencodeEngineControls } from "./opencode-engine-controls";
 import { t } from "@/i18n";
+import { HIDE_OPENWORK_CLOUD } from "@/react-app/domains/settings/aihub-config";
 import {
   Command,
   CommandCollection,
@@ -388,7 +389,7 @@ function CommandPaletteDialog(props: CommandPaletteProps) {
           },
         }]
       : []),
-    ...(props.onOpenAutomations
+    ...(!HIDE_OPENWORK_CLOUD && props.onOpenAutomations
       ? [{
           id: "automations.open",
           title: "自动化",
@@ -400,7 +401,7 @@ function CommandPaletteDialog(props: CommandPaletteProps) {
           },
         }]
       : []),
-    ...(props.onOpenDashboard
+    ...(!HIDE_OPENWORK_CLOUD && props.onOpenDashboard
       ? [{
           id: "dashboard.open",
           title: props.dashboardLabel ?? "控制台",

@@ -37,6 +37,7 @@ import {
 import { LazyMotion, MotionContext, Reorder, domMax, m, useDragControls } from "motion/react";
 
 import { getDisplaySessionTitle } from "../../../../app/lib/session-title";
+import { HIDE_OPENWORK_CLOUD } from "../../settings/aihub-config";
 import type { WorkspaceInfo } from "../../../../app/lib/desktop";
 import { SidebarActions, SidebarBrand, SidebarNewSession, SidebarTitlebar } from "../../../shell/sidebar-chrome";
 import { useUiStateStore } from "../../../shell/ui-state-store";
@@ -872,7 +873,7 @@ function AppSidebarContent(props: AppSidebarProps) {
         <SidebarHeader className="mb-0 mt-2">
           <SidebarMenu>
             <SidebarNewSession label={newChatLabel} disabled={newChatDisabled} onCreate={() => projects?.active ? props.onNewChat?.() : props.onCreateTaskInWorkspace(props.selectedWorkspaceId)} />
-            {props.onOpenDashboard ? (
+            {!HIDE_OPENWORK_CLOUD && props.onOpenDashboard ? (
               <SidebarDestination
                 active={props.dashboardActive === true}
                 icon={Blocks}
@@ -880,7 +881,7 @@ function AppSidebarContent(props: AppSidebarProps) {
                 onSelect={props.onOpenDashboard}
               />
             ) : null}
-            {props.onOpenAutomations ? (
+            {!HIDE_OPENWORK_CLOUD && props.onOpenAutomations ? (
               <SidebarDestination
                 active={props.automationsActive === true}
                 icon={Clock3}

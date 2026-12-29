@@ -10,6 +10,7 @@ import {
   FolderLock,
   Gauge,
   HardDriveDownload,
+  KeyRound,
   Keyboard,
   Monitor,
   Paintbrush,
@@ -67,9 +68,12 @@ import {
   SettingsPanelToolbarStatus,
 } from "./panel";
 import { SidebarDestination } from "../../session/sidebar/sidebar-destination";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 
 export function getSettingsTabIcon(tab: SettingsTab) {
   switch (tab) {
+    case "aihub":
+      return KeyRound;
     case "ai":
       return Zap;
     case "preferences":
@@ -116,6 +120,8 @@ export function getSettingsTabIcon(tab: SettingsTab) {
 
 export function getSettingsTabLabel(tab: SettingsTab) {
   switch (tab) {
+    case "aihub":
+      return "AIHub 渠道";
     case "ai":
       return "AI 提供商";
     case "ollama":
@@ -167,6 +173,8 @@ export function getSettingsTabLabel(tab: SettingsTab) {
 
 export function getSettingsTabDescription(tab: SettingsTab) {
   switch (tab) {
+    case "aihub":
+      return "配置公司 AIHub Token Plan 密钥并自动同步模型";
     case "ai":
       return "连接 OpenAI、Anthropic、本地模型等";
     case "ollama":
@@ -225,7 +233,7 @@ export function getGlobalSettingsTabs(
   capabilities: Pick<PlatformCapabilities, "autoUpdate">,
   options: { desktop?: boolean } = {},
 ): SettingsTab[] {
-  const tabs: SettingsTab[] = ["ai", "ollama", "appearance", "shortcuts", "environment"];
+  const tabs: SettingsTab[] = ["aihub", "ai", "ollama", "appearance", "shortcuts", "environment"];
   if (options.desktop) tabs.push("computer");
   if (capabilities.autoUpdate) tabs.push("updates");
   if (developerMode) tabs.push("debug");
@@ -285,7 +293,7 @@ export function getSettingsNavGroups(input: {
     hub: allowed(["general"]),
     workspace: allowed(getWorkspaceSettingsTabs()),
     global: allowed(getGlobalSettingsTabs(input.developerMode, input.capabilities, { desktop: isElectronRuntime() })),
-    cloud: allowed([...CLOUD_SETTINGS_TABS, "devices"]),
+    cloud: HIDE_OPENWORK_CLOUD ? [] : allowed([...CLOUD_SETTINGS_TABS, "devices"]),
   };
 }
 

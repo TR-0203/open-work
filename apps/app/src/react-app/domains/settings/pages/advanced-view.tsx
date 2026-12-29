@@ -10,6 +10,7 @@ import type { OpencodeConnectStatus } from "@/app/types";
 import { readDenSettings } from "@/app/lib/den";
 import type { OpenworkServerClient, OpenworkCloudMcpHealth, OpenworkRuntimeConfigStatus, OpenworkServerStatus } from "@/app/lib/openwork-server";
 import { t } from "@/i18n";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 import { LayoutStack } from "../settings-layout";
 import type { useDenSession } from "../cloud/use-den-session";
 
@@ -182,19 +183,21 @@ export function AdvancedView(props: AdvancedViewProps) {
   return (
     <div ref={viewRef}>
       <LayoutStack>
-        <AdvancedOrganizationServerSection
-          authBusy={props.organizationServer.authBusy}
-          baseUrl={props.organizationServer.baseUrl}
-          baseUrlBusy={props.organizationServer.baseUrlBusy}
-          baseUrlDraft={props.organizationServer.baseUrlDraft}
-          baseUrlError={props.organizationServer.baseUrlError}
-          onApplyBaseUrl={props.organizationServer.onApplyBaseUrl}
-          onBaseUrlDraftChange={props.organizationServer.onBaseUrlDraftChange}
-          onClearServerConfiguration={props.organizationServer.onClearServerConfiguration}
-          onResetBaseUrlToDefault={props.organizationServer.onResetBaseUrlToDefault}
-          sessionBusy={props.organizationServer.sessionBusy}
-          cloudMcpUrl={props.cloudMcpUrl}
-        />
+        {HIDE_OPENWORK_CLOUD ? null : (
+          <AdvancedOrganizationServerSection
+            authBusy={props.organizationServer.authBusy}
+            baseUrl={props.organizationServer.baseUrl}
+            baseUrlBusy={props.organizationServer.baseUrlBusy}
+            baseUrlDraft={props.organizationServer.baseUrlDraft}
+            baseUrlError={props.organizationServer.baseUrlError}
+            onApplyBaseUrl={props.organizationServer.onApplyBaseUrl}
+            onBaseUrlDraftChange={props.organizationServer.onBaseUrlDraftChange}
+            onClearServerConfiguration={props.organizationServer.onClearServerConfiguration}
+            onResetBaseUrlToDefault={props.organizationServer.onResetBaseUrlToDefault}
+            sessionBusy={props.organizationServer.sessionBusy}
+            cloudMcpUrl={props.cloudMcpUrl}
+          />
+        )}
 
         <AdvancedRuntimeSection
           clientStatusLabel={clientStatusLabel}
@@ -205,16 +208,18 @@ export function AdvancedView(props: AdvancedViewProps) {
           openworkDetailLines={openworkDetailLines}
         />
 
-        <AdvancedDiagnosticsSection
-          controlPlaneUrl={denSettings.baseUrl}
-          appVersion={props.appVersion}
-          signedIn={Boolean(denSettings.authToken)}
-          orgSelected={Boolean(denSettings.activeOrgId)}
-          cloudMcpHealth={props.cloudMcpHealth}
-          canCheck={props.canCheckCloudMcpHealth}
-          onRefresh={props.refreshCloudMcpHealth}
-          onCopyReport={props.copyDiagnosticsReport}
-        />
+        {HIDE_OPENWORK_CLOUD ? null : (
+          <AdvancedDiagnosticsSection
+            controlPlaneUrl={denSettings.baseUrl}
+            appVersion={props.appVersion}
+            signedIn={Boolean(denSettings.authToken)}
+            orgSelected={Boolean(denSettings.activeOrgId)}
+            cloudMcpHealth={props.cloudMcpHealth}
+            canCheck={props.canCheckCloudMcpHealth}
+            onRefresh={props.refreshCloudMcpHealth}
+            onCopyReport={props.copyDiagnosticsReport}
+          />
+        )}
 
         <AdvancedRuntimeConfigSourcesSection
           busy={props.busy}

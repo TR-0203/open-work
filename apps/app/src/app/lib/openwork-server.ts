@@ -2029,6 +2029,18 @@ export function createOpenworkServerClient(options: { baseUrl: string; token?: s
         method: "PATCH",
         body: payload,
       }),
+    fetchAihubModels: (payload: { baseUrl?: string; apiKey: string }) =>
+      requestJson<{ ok: boolean; baseUrl: string; modelsUrl: string; models: Array<{ id: string; name: string }> }>(
+        baseUrl,
+        "/aihub/models",
+        {
+          token,
+          hostToken,
+          method: "POST",
+          body: payload,
+          timeoutMs: 20_000,
+        },
+      ),
     getDesktopCloudSync: (workspaceId: string) =>
       requestJson<OpenworkDesktopCloudSyncState>(baseUrl, `/workspace/${encodeURIComponent(workspaceId)}/desktop-cloud-sync`, {
         token,

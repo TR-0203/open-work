@@ -3,7 +3,7 @@ import { use, type ReactNode } from "react";
 import { isOpenworkGatewayRuntime } from "@/app/lib/gateway-runtime";
 import { WebStartupScreen } from "./workspace-startup-status";
 
-export function StartupScreen({ message = "正在启动 OpenWork" }: { message?: string }) {
+export function StartupScreen({ message = "正在启动 OneBP Work" }: { message?: string }) {
   if (isOpenworkGatewayRuntime()) return <WebStartupScreen message={message} />;
   return (
     <div className="flex min-h-dvh items-center justify-center bg-dls-surface p-6 text-dls-primary">

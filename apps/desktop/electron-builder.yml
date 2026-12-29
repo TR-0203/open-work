@@ -1,15 +1,15 @@
 extends: ./electron-builder.base.yml
 appId: com.differentai.openwork
-productName: OpenWork
+productName: OneBP Work
 publish:
   - provider: github
     owner: different-ai
     repo: openwork
     releaseType: release
 protocols:
-  - name: OpenWork
+  - name: OneBP Work
     schemes:
       - openwork
 linux:
   executableName: openwork
-artifactName: openwork-${os}-${arch}-${version}.${ext}
+artifactName: onebp-work-${os}-${arch}-${version}.${ext}

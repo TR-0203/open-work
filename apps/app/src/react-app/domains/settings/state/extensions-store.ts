@@ -2,6 +2,7 @@ import * as React from "react";
 import { featureAnalytics } from "@/app/lib/analytics";
 
 import { desktopRestrictionNotice, type DesktopAppRestrictionChecker } from "../../../../app/cloud/desktop-app-restrictions";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 
 import { applyEdits, modify } from "jsonc-parser";
 
@@ -1545,8 +1546,64 @@ export function createExtensionsStore(options: {
     const settings = readDenSettings();
     const token = settings.authToken?.trim() ?? "";
     const orgId = settings.activeOrgId?.trim() ?? "";
-    if (!token || !orgId) {
-      throw new Error(t("extensions.add_sign_in_required"));
+
+    if (HIDE_OPENWORK_CLOUD || !token || !orgId) {
+      if (kind === "skill") {
+        const rawName = input.name.trim();
+        const asciiSlug = rawName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 64);
+        const skillName = asciiSlug || `skill-${Date.now().toString(36)}`;
+        const fullDescription = asciiSlug ? description : `${rawName} - ${description}`.slice(0, 1024);
+        const content = [
+          "---",
+          `name: ${skillName}`,
+          `description: ${JSON.stringify(fullDescription)}`,
+          "---",
+          "",
+          instructions,
+          "",
+        ].join("\n");
+        await saveSkill({ name: skillName, content, description: fullDescription });
+        return skillName;
+      }
+
+      if (kind === "mcp") {
+        const { openworkClient, openworkWorkspaceId, hasOpenworkTarget } = await resolveWorkspaceServerTarget();
+        if (!hasOpenworkTarget || !openworkClient || !openworkWorkspaceId) {
+          throw new Error("当前工作区未连接到本地 OpenWork 服务，无法保存 MCP 配置。");
+        }
+        const rawName = input.name.trim();
+        const mcpName = rawName
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 64) || `mcp-${Date.now().toString(36)}`;
+        const isRemote = /^https?:\/\//i.test(instructions);
+        const apiKey = input.connection?.apiKey?.trim() ?? "";
+        const mcpConfig: Record<string, unknown> = isRemote
+          ? {
+            type: "remote",
+            url: instructions,
+            enabled: true,
+            ...(apiKey ? { headers: { Authorization: `Bearer ${apiKey}` } } : {}),
+          }
+          : {
+            type: "local",
+            command: instructions.split(/\s+/).filter(Boolean),
+            enabled: true,
+          };
+        await openworkClient.addMcp(openworkWorkspaceId, {
+          name: mcpName,
+          config: mcpConfig,
+        });
+        options.markReloadRequired?.("mcp", { type: "mcp", name: mcpName, action: "added" });
+        return mcpName;
+      }
+
+      throw new Error("本地离线模式下支持直接创建技能（Skill）和 MCP 服务器。");
     }
     const client = createDenClient({
       baseUrl: settings.baseUrl,

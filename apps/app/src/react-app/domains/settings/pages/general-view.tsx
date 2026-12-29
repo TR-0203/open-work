@@ -5,6 +5,7 @@ import {
   Cloud,
   Cog,
   FolderLock,
+  KeyRound,
   Keyboard,
   LifeBuoy,
   MessageCircle,
@@ -18,6 +19,7 @@ import {
 import { t } from "../../../../i18n";
 import type { SettingsTab } from "../../../../app/types";
 import { Button } from "@/components/ui/button";
+import { HIDE_OPENWORK_CLOUD } from "../aihub-config";
 
 export type GeneralSettingsViewProps = {
   onNavigateTab: (tab: SettingsTab) => void;
@@ -38,8 +40,13 @@ const workspaceCards: SettingsCardDefinition[] = [
 ];
 
 const globalCards: SettingsCardDefinition[] = [
+  ...(HIDE_OPENWORK_CLOUD
+    ? [{ tab: "aihub" as SettingsTab, icon: KeyRound, title: "AIHub 渠道", desc: "配置公司 AIHub Token Plan 密钥并自动同步模型。" }]
+    : []),
   { tab: "ai", icon: Sparkles, title: "AI 提供商", desc: "连接提供 AI 模型的服务。" },
-  { tab: "cloud-account", icon: Cloud, titleKey: "den.account_title", descKey: "den.account_description" },
+  ...(HIDE_OPENWORK_CLOUD
+    ? []
+    : [{ tab: "cloud-account" as SettingsTab, icon: Cloud, titleKey: "den.account_title", descKey: "den.account_description" }]),
   { tab: "appearance", icon: Paintbrush, title: "外观", desc: "主题、字体大小与显示。" },
   { tab: "shortcuts", icon: Keyboard, title: "键盘快捷键", desc: "快速切换已保存模型的快捷键。" },
   { tab: "environment", icon: Terminal, title: "环境变量", desc: "环境变量与路径。" },

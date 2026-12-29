@@ -5,6 +5,7 @@ import { DEFAULT_MODEL } from "@/app/constants";
 import type { ModelOption, ModelRef } from "@/app/types";
 import type { CloudImportedProvider } from "@/app/cloud/import-state";
 import { modelRefKey, nextFavoriteModel } from "../session/models/model-collections-store";
+import { AIHUB_PROVIDER_CONFIG, HIDE_OPENWORK_CLOUD } from "../settings/aihub-config";
 
 export type ModelPickerCatalogState = {
   state: "loading" | "ready" | "error";
@@ -221,7 +222,10 @@ export function modelGroups(options: readonly ModelOption[], personal: readonly 
   const groups: ModelGroup[] = [];
   const shown = new Set<string>();
   const search = query.trim().toLowerCase();
-  const available = options.filter((option) => !option.disabled);
+  const available = options.filter((option) => (
+    !option.disabled
+    && (!HIDE_OPENWORK_CLOUD || (option.providerID !== "openwork" && option.providerID !== AUTO_PROVIDER_ID))
+  ));
   const add = (value: string, candidates: readonly ModelOption[], claim = true) => {
     const items = candidates.filter((option) => {
       const key = modelRefKey(option);
@@ -235,8 +239,12 @@ export function modelGroups(options: readonly ModelOption[], personal: readonly 
     .sort((a, b) => modelTitle(a).localeCompare(modelTitle(b)) || a.modelID.localeCompare(b.modelID)));
   add("Pinned", orderedModelPins(available, personal));
   add("Recent", recent.flatMap((model) => available.filter((option) => modelRefKey(option) === modelRefKey(model))), false);
-  add("OpenWork Models", available.filter((option) => option.providerID === "openwork" || option.providerID === AUTO_PROVIDER_ID));
+  if (!HIDE_OPENWORK_CLOUD) {
+    add("OpenWork Models", available.filter((option) => option.providerID === "openwork" || option.providerID === AUTO_PROVIDER_ID));
+  }
   const providers = [...new Set(available.map((option) => option.providerID))].sort((a, b) => {
+    if (a === AIHUB_PROVIDER_CONFIG.providerId) return -1;
+    if (b === AIHUB_PROVIDER_CONFIG.providerId) return 1;
     const name = (id: string) => available.find((option) => option.providerID === id)?.description || id;
     return name(a).localeCompare(name(b));
   });

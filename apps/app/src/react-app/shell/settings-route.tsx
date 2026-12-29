@@ -52,6 +52,7 @@ import type {
   WorkspaceSessionGroup,
 } from "@/app/types";
 import { currentLocale, t, setLocale, type Language } from "@/i18n";
+import { AihubConfig } from "@/react-app/domains/settings/aihub-config";
 import { useModelPicker } from "@/react-app/domains/session/modals/use-model-picker";
 import { GatewayModelAccessProvider } from "@/react-app/domains/connections/provider-auth/gateway-model-access";
 import {
@@ -324,6 +325,7 @@ export function parseSettingsPath(pathname: string): {
   const [head, tail] = trimmed.split("/");
   switch (head) {
     case "general":
+    case "aihub":
     case "ai":
     case "ollama":
     case "preferences":
@@ -2555,6 +2557,21 @@ function SettingsRouteContent(props: SettingsSurfaceProps = {}) {
             }
           />
           </>
+        );
+      case "aihub":
+        return (
+          <AihubConfig
+            client={selectedWorkspaceEndpoint?.client ?? openworkClient}
+            busy={localProviderBusy}
+            status={localProviderStatus}
+            error={localProviderError}
+            currentDefaultModel={local.prefs.defaultModel}
+            onApplyPatch={applyLocalProviderPatch}
+            onSetDefaultModel={(defaultModel) => {
+              local.setPrefs((previous) => ({ ...previous, defaultModel, modelVariant: null }));
+            }}
+            onOpenPortal={(url) => platform.openLink(url)}
+          />
         );
       case "ollama":
         if (checkDesktopRestriction({ restriction: "allowLocalModels" })) {

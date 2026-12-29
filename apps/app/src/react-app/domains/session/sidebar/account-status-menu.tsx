@@ -48,6 +48,7 @@ import {
 import { useControlPlaneDisplay } from "@/react-app/infra/control-plane-display";
 import { markDesktopSignInInitiated } from "../../../../app/lib/den-sign-in-intent";
 import { useCloudSignIn, useRecordSignInReturnForPaste } from "../../cloud/sign-in-return";
+import { HIDE_OPENWORK_CLOUD, useAihubMeta } from "../../settings/aihub-config";
 import { useManualSignInCode } from "../../cloud/use-manual-sign-in-code";
 import {
   openWorkConnectAttentionTitle,
@@ -327,10 +328,39 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
     void denAuth.refresh();
   };
 
+  const aihubMeta = useAihubMeta();
+  const openAihubSettings = () => {
+    navigate("/settings/aihub");
+  };
+
   return (
     <div className="flex w-full items-center gap-1">
     <DropdownMenu>
-      {props.directSignIn && !signedIn && !restoringSession ? (
+      {HIDE_OPENWORK_CLOUD ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          data-testid="account-status-menu"
+          data-runtime-state={runtimeStatus?.variant}
+          className="group flex min-w-0 flex-1 items-center gap-2 rounded-lg ps-1.5 pe-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:min-h-11"
+          onClick={openAihubSettings}
+        >
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <KeyRound size={13} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[12px] font-medium text-sidebar-foreground">
+              AIHub 密钥配置
+            </span>
+            <span className="block truncate text-[10.5px] leading-tight text-muted-foreground">
+              {aihubMeta.configured
+                ? `已连接 · ${aihubMeta.models.length} 个模型`
+                : "点击输入 Token 连接"}
+            </span>
+          </span>
+          <ArrowRight size={13} className="shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
+        </button>
+      ) : props.directSignIn && !signedIn && !restoringSession ? (
         <button
           ref={triggerRef}
           type="button"
@@ -365,7 +395,7 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
                 ? `${runtimeStatus ? `${runtimeStatus.label} · ` : ""}OpenWork Connect：${connectStatus.label}`
                 : runtimeStatus?.label}
           >
-              {signedIn ? (
+              {HIDE_OPENWORK_CLOUD ? null : signedIn ? (
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
                   {accountInitials(user.name, user.email)}
                 </span>
@@ -392,10 +422,10 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
       />}
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="账号菜单"><MoreHorizontal size={14} /></Button>} />
       <DropdownMenuContent side="top" align="start" className={props.directSignIn ? cn("w-60", COMPACT_MENU_CONTENT_CLASS) : "w-72"}>
-        {signedIn ? (
+        {HIDE_OPENWORK_CLOUD ? null : signedIn ? (
           <div className="px-2 py-1.5 text-[11px] text-muted-foreground">{user.email}</div>
         ) : null}
-        {signedIn ? (
+        {HIDE_OPENWORK_CLOUD ? null : signedIn ? (
           <>
             <GatewayUsageMenuItem key={`${denAuth.verifiedIdentity?.organizationId}:${user.id}`} />
             <DropdownMenuSeparator />
@@ -473,7 +503,7 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
             运行诊断
           </DropdownMenuItem>
         ) : null}
-        {promoVisible ? (
+        {!HIDE_OPENWORK_CLOUD && promoVisible ? (
           <DropdownMenuItem
             onClick={() => {
               hideOpenWorkModelsPromo();
@@ -493,8 +523,14 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
             )}
           </DropdownMenuItem>
         ) : null}
-        {(connectNeedsAttention && !controlSettingsBlocked) || promoVisible ? <DropdownMenuSeparator /> : null}
+        {(connectNeedsAttention && !controlSettingsBlocked) || (!HIDE_OPENWORK_CLOUD && promoVisible) ? <DropdownMenuSeparator /> : null}
 
+        {HIDE_OPENWORK_CLOUD ? (
+          <DropdownMenuItem onClick={openAihubSettings}>
+            <KeyRound className="size-3.5" />
+            AIHub 密钥配置
+          </DropdownMenuItem>
+        ) : null}
         {props.onOpenComputers ? <DropdownMenuItem onClick={props.onOpenComputers}><Monitor className="size-3.5" />我的电脑</DropdownMenuItem> : null}
         {props.showSettingsButton !== false ? (
           <DropdownMenuItem onClick={openSettings}>
@@ -520,7 +556,7 @@ export function AccountStatusMenu(props: AccountStatusMenuProps) {
             {t("status.feedback")}
           </DropdownMenuItem>
         ) : null}
-        {signedIn ? (
+        {HIDE_OPENWORK_CLOUD ? null : signedIn ? (
           <DropdownMenuItem onClick={props.onSignOut ?? logOut}>
             <LogOut className="size-3.5" />
             退出登录
